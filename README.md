@@ -46,7 +46,7 @@ The distinction is the question each tool answers:
 | Data flow | Your existing collectors and platforms | Local recording and comparison; optional OpenTelemetry ingestion |
 | Relationship | Keep using your current stack | Add DPK alongside it |
 
-Python integrations include LangChain/LangGraph, OpenAI Agents, LlamaIndex, CrewAI, and OpenTelemetry ingestion. Starting with **0.11.0** you can also start from traces you already have with `dpk init --from-otel` or `--from-langsmith`, and send gate verdicts back to OpenTelemetry, LangSmith, Langfuse, Arize Phoenix or Datadog with [`dprovenancekit.exporters`](docs/OBSERVABILITY_EXPORTERS.md). These are not in the published 0.10.0 package; until 0.11.0 is on PyPI, install from `main` to try them (`pip install "git+https://github.com/Therealdk8890/DProvenanceKitPython.git"`). DPK complements these systems; it does not replace production monitoring or evaluation.
+Python integrations include LangChain/LangGraph, OpenAI Agents, LlamaIndex, CrewAI, and OpenTelemetry ingestion. Starting with **0.11.0** you can also start from traces you already have with `dpk init --from-otel` or `--from-langsmith`, and send gate verdicts back to OpenTelemetry, LangSmith, Langfuse, Arize Phoenix or Datadog with [`dprovenancekit.exporters`](docs/OBSERVABILITY_EXPORTERS.md). These are available in the published 0.11.0 package (`python -m pip install dprovenancekit==0.11.0`); they are absent from 0.10.0. DPK complements these systems; it does not replace production monitoring or evaluation.
 
 ## Example: protect a legal-document workflow
 
@@ -102,24 +102,21 @@ These boundaries are intentional. See the [attestation threat model and limitati
 - [Observability exporters and trace bootstrap](docs/OBSERVABILITY_EXPORTERS.md) — gate verdicts in OTel, LangSmith, Langfuse, Phoenix and Datadog (0.11.0+)
 - [Self-hosted trace workbench guide](docs/SELF_HOSTED_WORKBENCH.md) — installation for the published multi-database viewer
 - [0.10.0 release checklist](docs/RELEASE_0.10.0.md) — scope, validation and publication gates
-- [0.11.0 release checklist](docs/RELEASE_0.11.0.md) — prepared candidate; not yet published
+- [0.11.0 release checklist](docs/RELEASE_0.11.0.md) — publication record and outstanding qualification checks
 - [Product and release documentation](docs/)
 - [DProvenanceKit alongside LangSmith](https://dprovenance.dev/compare/dprovenancekit-vs-langsmith/)
 
 ## Release status and license
 
-The latest published Python and Swift SDK releases are **0.10.0**:
-[Python GitHub Release](https://github.com/Therealdk8890/DProvenanceKitPython/releases/tag/v0.10.0),
-[PyPI](https://pypi.org/project/dprovenancekit/0.10.0/) and
-[Swift GitHub Release](https://github.com/Therealdk8890/DProvenanceKit/releases/tag/0.10.0).
-This release includes the multi-database workbench and opt-in reasoning history;
+The latest confirmed Python package is **0.11.0**, published on November 25, 2026 ([PyPI with artifact provenance](https://pypi.org/project/dprovenancekit/0.11.0/); [Python tag](https://github.com/Therealdk8890/DProvenanceKitPython/tree/v0.11.0)). The Swift repository also identifies 0.11.0 as its release ([Swift tag](https://github.com/Therealdk8890/DProvenanceKit/tree/0.11.0)). Matching versions do not imply feature parity.
+Version 0.10.0 introduced the multi-database workbench and opt-in reasoning history;
 Structural Alignment v1/configuration authorization remain experimental. The earlier
 unpublished 0.9.3 preparation is superseded. See the
 [publication record](docs/RELEASE_0.10.0.md) and [workbench guide](docs/SELF_HOSTED_WORKBENCH.md).
 
-Source on `main` is prepared as **0.11.0** (trace bootstrap with `dpk init --from-otel` /
-`--from-langsmith`, `dprovenancekit.exporters`, `dpk gate --otlp-out`). 0.11.0 is not
-published yet; see the [0.11.0 release checklist](docs/RELEASE_0.11.0.md).
+Version **0.11.0** adds trace bootstrap with `dpk init --from-otel` /
+`--from-langsmith`, `dprovenancekit.exporters`, and `dpk gate --otlp-out`. See the
+[0.11.0 publication record](docs/RELEASE_0.11.0.md) for verified artifacts and remaining checks.
 
 DProvenanceKit is released under the [Apache License 2.0](LICENSE).
 

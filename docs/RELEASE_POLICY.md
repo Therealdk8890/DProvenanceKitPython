@@ -37,6 +37,4 @@ the validated merge commits. See [the publication record](RELEASE_0.10.0.md).
 
 ## 0.11.0 status
 
-Python **0.11.0** is prepared on `main` but **not published**; the latest published
-version of both SDKs remains 0.10.0. See the [0.11.0 checklist](RELEASE_0.11.0.md),
-including the decision on a matching Swift release.
+Python **0.11.0** was published to [PyPI](https://pypi.org/project/dprovenancekit/0.11.0/) on 2026-11-25. The Python tag resolves to the PyPI publishing commit. The Swift README identifies 0.11.0 as its release and its tag resolves. See the [0.11.0 publication record](RELEASE_0.11.0.md) for the evidence and remaining qualification checks.

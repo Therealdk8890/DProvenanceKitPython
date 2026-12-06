@@ -37,4 +37,4 @@ the validated merge commits. See [the publication record](RELEASE_0.10.0.md).
 
 ## 0.11.0 status
 
-Python **0.11.0** was published to [PyPI](https://pypi.org/project/dprovenancekit/0.11.0/) on 2026-11-25. The Python tag resolves to the PyPI publishing commit. The Swift README identifies 0.11.0 as its release and its tag resolves. See the [0.11.0 publication record](RELEASE_0.11.0.md) for the evidence and remaining qualification checks.
+Python **0.11.0** was published to [PyPI](https://pypi.org/project/dprovenancekit/0.11.0/) on 2026-11-25. The [Python GitHub Release](https://github.com/Therealdk8890/DProvenanceKitPython/releases/tag/v0.11.0) tag resolves to the source commit in PyPI's publishing provenance. The [Swift GitHub Release](https://github.com/Therealdk8890/DProvenanceKit/releases/tag/0.11.0) was published on 2026-11-22 and its tag resolves to a separate Swift commit. See the [0.11.0 publication record](RELEASE_0.11.0.md) for the evidence and remaining qualification checks.

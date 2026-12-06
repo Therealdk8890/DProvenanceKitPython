@@ -2,14 +2,15 @@
 
 Status: **published on PyPI on 2026-11-25; independent installed-wheel qualification not established by this record.**
 
-Publication evidence checked 2026-12-05:
+Publication evidence verified on 2026-12-05 UTC and refreshed on 2026-12-06 UTC:
 
 - [PyPI 0.11.0](https://pypi.org/project/dprovenancekit/0.11.0/) lists both artifacts with Trusted Publishing provenance.
-- Python tag `v0.11.0` resolves to `1b573bf684876cdf1416226d654d55d9dda91b1d`, matching the PyPI publisher identity.
-- [Publishing workflow](https://github.com/Therealdk8890/DProvenanceKitPython/actions/runs/45554722337/attempts/1) is linked from PyPI provenance.
+- The [Python GitHub Release](https://github.com/Therealdk8890/DProvenanceKitPython/releases/tag/v0.11.0) was published on 2026-11-25. Tag `v0.11.0` resolves to `1b573bf684876cdf1416226d654d55d9dda91b1d`, the source commit recorded in PyPI's file attestations.
+- [Publish to PyPI, attempt 1](https://github.com/Therealdk8890/DProvenanceKitPython/actions/runs/45554722337/attempts/1) succeeded on that commit and is linked from PyPI provenance.
 - Wheel SHA-256: `06e51796050a228c584a16e82ad38a3ccab5e6cb8d54b2c384e61b096e888ea1`.
 - Source distribution SHA-256: `b9cc3449e8f5f7dfad5e1bfeb4f72df86c12c56269decf1f19268f7e58d4855f`.
-- Swift tag `0.11.0` resolves to `e29670e16ec60eb9fdb5e9aa016bcbd92379f5f6`; Swift README reports the release. Separate GitHub Release page access and fresh install results were not verified here.
+- The [Swift GitHub Release](https://github.com/Therealdk8890/DProvenanceKit/releases/tag/0.11.0) was published on 2026-11-22. Its tag `0.11.0` resolves to `e29670e16ec60eb9fdb5e9aa016bcbd92379f5f6`; this checks publication, not a fresh install.
+- The uploaded PyPI 0.11.0 long description still says that 0.11.0 is unpublished and directs readers to install from `main`. That historical description contradicts the release files; this documentation change does not update it.
 
 Artifact provenance establishes publishing identity, not code safety or runtime correctness.
 
@@ -39,7 +40,8 @@ part of the `dprovenancekit` wheel.
 ## Cross-language note
 
 [The release policy](RELEASE_POLICY.md) gives Python and Swift one shared product version.
-The Swift repository reports release 0.11.0 and the corresponding tag resolves; the two publication paths remain separately qualified. Matching numbers never imply feature parity: trace
+The [Swift 0.11.0 GitHub Release](https://github.com/Therealdk8890/DProvenanceKit/releases/tag/0.11.0) is published. Its installed behavior and
+Python's remain subject to separate validation. Matching numbers never imply feature parity: trace
 bootstrap and the Python exporters are Python-only (see
 [cross-language gaps](../conformance/CROSS_LANGUAGE_GAPS.md)).
 
@@ -68,9 +70,9 @@ documented.
 ## Publication and follow-up gates
 
 - [x] Python `v0.11.0` tag resolves and PyPI artifacts have publication provenance.
-- [ ] Independently verify the release workflow/check history and GitHub Release records.
+- [x] Verify both GitHub Release records and tag targets, and the successful Python publishing workflow, against GitHub and PyPI. This is publication evidence, not independent qualification.
 - [ ] Install exactly `dprovenancekit==0.11.0` in a fresh environment and repeat the wheel checks above; retain output and artifact digest.
-- [ ] Confirm downstream pins (including the regression-gate Action) against their own release contracts.
+- [x] Check the regression-gate Action's default SDK pin: the versioned [`v1.2.2` release](https://github.com/Therealdk8890/dprovenancekit-action/releases/tag/v1.2.2) and `main` use `0.11.0`; the shared `v1` tag still uses `0.10.0`. No tag move is implied.
 - [ ] Confirm Swift release validation independently before claiming coordinated qualification.
 
 Never reuse or move release tags. Unchecked items are not treated as failures or passes without evidence.

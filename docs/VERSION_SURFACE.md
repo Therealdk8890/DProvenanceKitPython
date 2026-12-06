@@ -9,7 +9,7 @@ CI script `scripts/check_version_surface.py` fails when README / docs contradict
 | `__version__` fallback | `0.11.0` | `dprovenancekit/__init__.py` |
 | Latest published Python package | `0.11.0` | [PyPI](https://pypi.org/project/dprovenancekit/0.11.0/) |
 | Swift package | `0.11.0` | [Swift release tag](https://github.com/Therealdk8890/DProvenanceKit/tree/0.11.0) |
-| Latest published Swift package | `0.11.0` (reported by Swift README; tag resolved) | [Swift tag](https://github.com/Therealdk8890/DProvenanceKit/tree/0.11.0) |
+| Latest published Swift package | `0.11.0` | [Swift GitHub Release](https://github.com/Therealdk8890/DProvenanceKit/releases/tag/0.11.0) |
 | Trace Spec | v1 (frozen) | `conformance/TRACE_SPEC_v1.md` |
 | Attestation encoding | `DPK-BINARY-V1` | `dprovenancekit.attestation` / Swift `docs/ATTESTATION.md` |
 

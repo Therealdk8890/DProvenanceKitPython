@@ -63,7 +63,7 @@ python -m twine check dist/dprovenancekit-0.11.0*
 Install the wheel into a fresh virtual environment outside the source checkout and verify:
 metadata reports exactly 0.11.0, core dependencies remain empty,
 `import dprovenancekit.exporters` succeeds without optional extras,
-`dpk init --from-otel --help` works, and the `dpk init` quickstart walkthrough (record,
+`dpk init --help` lists `--from-otel FILE [FILE ...]`, and the `dpk init` quickstart walkthrough (record,
 gate PASS, change the documented line to `is_active = True`, gate exits 1) behaves as
 documented.
 
@@ -71,7 +71,8 @@ documented.
 
 - [x] Python `v0.11.0` tag resolves and PyPI artifacts have publication provenance.
 - [x] Verify both GitHub Release records and tag targets, and the successful Python publishing workflow, against GitHub and PyPI. This is publication evidence, not independent qualification.
-- [ ] Install exactly `dprovenancekit==0.11.0` in a fresh environment and repeat the wheel checks above; retain output and artifact digest.
+- [x] The 2026-12-07 AI-assisted maintainer check installed the PyPI wheel with the digest above in a fresh Debian 13 x86_64 / CPython 3.12.14 environment outside the checkout. Version 0.11.0, zero core dependencies, exporter import, dependency check, and init help passed. The generated quickstart recorded a baseline, accepted an unchanged run (exit 0), and rejected removal of the documented verification call (exit 1). A separate `dpk init DIRECTORY --from-otel FILE` imported one synthetic trace and recorded its baseline (exit 0). The former checklist command `dpk init --from-otel --help` exits 2 because that option requires a file.
+- The publisher source revision above passed both version scripts, Ruff, mypy, build and Twine checks. Its separate dev-environment pytest run recorded 886 passes and nine optional-integration skips. These source checks and the installed-wheel checks used different environments. Independent human review remains open.
 - [x] Check the regression-gate Action's default SDK pin: the versioned [`v1.2.2` release](https://github.com/Therealdk8890/dprovenancekit-action/releases/tag/v1.2.2) and `main` use `0.11.0`; the shared `v1` tag still uses `0.10.0`. No tag move is implied.
 - [ ] Confirm Swift release validation independently before claiming coordinated qualification.
 

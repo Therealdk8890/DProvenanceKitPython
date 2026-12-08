@@ -7,9 +7,9 @@ public API may still change between minor versions.
 
 ## [Unreleased]
 
-## [0.11.0] - Unreleased
+## [0.11.0] - 2026-11-25
 
-Prepared release candidate; no `v0.11.0` tag or PyPI artifact is published yet. A minor
+Published to PyPI with Trusted Publishing provenance; see [publication record](docs/RELEASE_0.11.0.md). A minor
 bump because this release adds public API (`dprovenancekit.exporters`), CLI options and
 optional extras; existing APIs, trace formats and gate behaviour are unchanged.
 

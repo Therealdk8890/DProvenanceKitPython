@@ -1,6 +1,6 @@
 # DProvenanceKit 0.10.0 release record
 
-Status: **published for Python and Swift**. Latest published versions: **0.10.0**.
+Status: **published for Python and Swift**. For the subsequent publication, see the [0.11.0 record](RELEASE_0.11.0.md).
 Python tag: `v0.10.0`. Swift tag: `0.10.0`. The unpublished 0.9.3 preparation is
 superseded; its workbench changes are included in 0.10.0. Numbered changelog entries
 and build-version constants identify source builds; publication is verified below.

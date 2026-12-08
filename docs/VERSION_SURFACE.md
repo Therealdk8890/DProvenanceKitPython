@@ -5,11 +5,11 @@ CI script `scripts/check_version_surface.py` fails when README / docs contradict
 
 | Surface | Value | Source of truth |
 |---------|-------|-----------------|
-| Python package | `0.11.0` (prepared, unpublished) | `pyproject.toml` [project].version |
+| Python package | `0.11.0` (published) | `pyproject.toml` [project].version |
 | `__version__` fallback | `0.11.0` | `dprovenancekit/__init__.py` |
-| Latest published Python package | `0.10.0` | [PyPI](https://pypi.org/project/dprovenancekit/0.10.0/) |
-| Swift package | `0.10.0` | [Swift release tag](https://github.com/Therealdk8890/DProvenanceKit/tree/0.10.0) |
-| Latest published Swift package | `0.10.0` | [Swift GitHub Release](https://github.com/Therealdk8890/DProvenanceKit/releases/tag/0.10.0) |
+| Latest published Python package | `0.11.0` | [PyPI](https://pypi.org/project/dprovenancekit/0.11.0/) |
+| Swift package | `0.11.0` | [Swift release tag](https://github.com/Therealdk8890/DProvenanceKit/tree/0.11.0) |
+| Latest published Swift package | `0.11.0` | [Swift GitHub Release](https://github.com/Therealdk8890/DProvenanceKit/releases/tag/0.11.0) |
 | Trace Spec | v1 (frozen) | `conformance/TRACE_SPEC_v1.md` |
 | Attestation encoding | `DPK-BINARY-V1` | `dprovenancekit.attestation` / Swift `docs/ATTESTATION.md` |
 
@@ -22,6 +22,5 @@ Python 0.10.0; they are absent from the older 0.9.2 wheel. Matching product vers
 not imply feature parity or cross-language API compatibility; consult each SDK's
 capability matrix and [the publication record](RELEASE_0.10.0.md).
 
-Source is prepared as Python **0.11.0**: OTel/LangSmith trace bootstrap, verdict
-exporters and `dpk gate --otlp-out` exist only in 0.11.0+. Latest-published rows change
-only after PyPI publication is verified; see [the 0.11.0 checklist](RELEASE_0.11.0.md).
+Published Python **0.11.0**: OTel/LangSmith trace bootstrap, verdict
+exporters and `dpk gate --otlp-out` exist only in 0.11.0+. PyPI publication was confirmed on 2026-12-05; see [the 0.11.0 publication record](RELEASE_0.11.0.md).

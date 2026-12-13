@@ -11,14 +11,7 @@ DProvenanceKit records the execution steps your application instruments, compare
 
 ## Try it in 60 seconds
 
-The published **0.10.0 release** includes an **opt-in reasoning repository v1**:
-immutable workflow/run commits, branches, baseline promotion,
-read-only history browsing, and verified offline bundles. Run
-`dpk repo demo --output-dir history-demo` after installing 0.10.0.
-See the [local reasoning history guide](docs/REASONING_REPOSITORY.md).
-This functionality requires 0.10.0 or later; it is absent from the older 0.9.2 wheel.
-
-Install the published Python package and run the self-contained demo:
+Use Python 3.9+ in a fresh environment. The core SDK uses only the standard library.
 
 ```bash
 python -m pip install dprovenancekit
@@ -27,7 +20,15 @@ dpk demo
 
 The demo uses sample traces—no model, API key, or network service is required. It deliberately removes a verification step, then demonstrates DPK detecting that regression. The demo exits successfully when it confirms the expected failure.
 
-Want to see the gate on a pull request? Explore the [dpk-gate-demo repository](https://github.com/Therealdk8890/dpk-gate-demo) and its [CI run](https://github.com/Therealdk8890/dpk-gate-demo/actions/runs/35685130719).
+### Take the next step
+
+- **Compare your own runs.** Run `dpk init my-agent`, then `cd my-agent`. Run
+  `python agent_stub.py` and `dpk record` to save a baseline. Run the script
+  again and use `dpk gate` to check the new run against it.
+- **Explore versioned history.** Run `dpk repo demo --output-dir history-demo`
+  to try [local reasoning history](docs/REASONING_REPOSITORY.md), available
+  since 0.10.0.
+- **Try CI.** Explore the [dpk-gate-demo repository](https://github.com/Therealdk8890/dpk-gate-demo) and its [gate runs](https://github.com/Therealdk8890/dpk-gate-demo/actions/workflows/gate.yml).
 
 ## How DPK fits your existing stack
 

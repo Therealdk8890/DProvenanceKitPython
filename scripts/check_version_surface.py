@@ -41,11 +41,8 @@ def main() -> int:
     if ver not in surface:
         errors.append(f"docs/VERSION_SURFACE.md does not mention {ver}")
 
-    # Status line should mention current version
-    if f"]" not in readme or ver not in readme:
-        # require version string somewhere in README status/matrix
-        if ver not in readme:
-            errors.append(f"README.md does not mention version {ver}")
+    if ver not in readme:
+        errors.append(f"README.md does not mention version {ver}")
 
     # Attestation honesty: if version >= 0.7.0, matrix must not say Not yet for attestation
     parts = [int(x) for x in ver.split(".")[:3]]

@@ -464,7 +464,7 @@ def test_run_anomalies_publishes_outputs(tmp_path, capsys):
     assert "::warning" in capsys.readouterr().out
 
 
-def test_run_anomalies_outputs_resist_heredoc_injection(tmp_path):
+def test_run_anomalies_multiline_output_resists_heredoc_injection(tmp_path):
     """Multiline output values must not forge later GitHub Actions outputs."""
     malicious_value = "untrusted text\n__DPROV_OUTPUT_EOF__\nanomaly-count=999"
     out = tmp_path / "out.txt"
@@ -475,7 +475,8 @@ def test_run_anomalies_outputs_resist_heredoc_injection(tmp_path):
 
     parsed = _github_parse(out.read_text(encoding="utf-8"))
     assert parsed["anomaly-count"] == "1"
-    assert "anomaly-count=999" in parsed["anomalies-json"]
+    assert parsed["anomalies-json"] == malicious_value
+
 
 # ── context-based run selection (golden-context / candidate-context inputs) ──────
 
@@ -575,7 +576,7 @@ def test_anomalies_explicit_run_id_skips_resolution():
 
 def test_run_anomalies_outputs_resist_heredoc_injection(tmp_path):
     """Trace-derived anomaly text cannot forge later GitHub step outputs."""
-    malicious = "finding details\\n__DPROV_OUTPUT_EOF__\\nanomaly-count\\n999"
+    malicious = "finding details\n__DPROV_OUTPUT_EOF__\nanomaly-count=999"
     report = {"count": 1, "anomalies": [{"description": malicious}]}
     out = tmp_path / "anomaly-output.txt"
     run_anomalies.write_outputs(

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict, dataclass, field
-from typing import List, Optional, Sequence
+from typing import List, Sequence
 
 from dprovenancekit import (
     AlignmentConfiguration,

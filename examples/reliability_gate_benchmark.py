@@ -13,7 +13,7 @@ import json
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import List, Tuple
 
 from dprovenancekit import (
     RegressionGate,

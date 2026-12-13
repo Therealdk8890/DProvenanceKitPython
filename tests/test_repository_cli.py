@@ -27,17 +27,18 @@ def test_cli_commits_can_advance_existing_branch_and_gate(tmp_path, capsys):
         workflow = repo.snapshot_workflow({"prompt.txt": b"verify"})
         first = _capture(repo, store, workflow)
         second = _capture(repo, store, workflow, verify=False)
-    for active in (first, second):
+
+    def commit(active, expected_parent=None):
         args = ["repo", "--repo", str(path), "commit", "--run", str(active.run_id), "-m", "recorded"]
-        if active is second:
-            args += ["--expected-parent", baseline]
+        if expected_parent is not None:
+            args += ["--expected-parent", expected_parent]
         assert main(args) == 0
         output = capsys.readouterr().out.strip()
         assert len(output) == 64
-        if active is first:
-            baseline = output
-        else:
-            candidate = output
+        return output
+
+    baseline = commit(first)
+    candidate = commit(second, expected_parent=baseline)
     args = ["repo", "--repo", str(path), "gate", "--baseline", baseline, "--candidate", candidate, "--json"]
     assert main(args) == 1
     report = json.loads(capsys.readouterr().out)

@@ -222,15 +222,15 @@ def _span_attributes(span_data: Any, capture_payloads: bool) -> Dict[str, Any]:
             attrs["model"] = str(model)
     elif kind == "function":
         if capture_payloads:
-            for field in ("input", "output"):
-                val = getattr(span_data, field, None)
+            for key in ("input", "output"):
+                val = getattr(span_data, key, None)
                 if val is not None:
-                    attrs[field] = _truncate(str(val))
+                    attrs[key] = _truncate(str(val))
     elif kind == "handoff":
-        for field in ("from_agent", "to_agent"):
-            val = getattr(span_data, field, None)
+        for key in ("from_agent", "to_agent"):
+            val = getattr(span_data, key, None)
             if val is not None:
-                attrs[field] = str(val)
+                attrs[key] = str(val)
     elif kind == "guardrail":
         triggered = getattr(span_data, "triggered", None)
         if triggered is not None:

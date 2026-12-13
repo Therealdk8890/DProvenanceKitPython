@@ -7,7 +7,7 @@ ambiguity threshold the production ``DefaultTraceMatcher`` uses.
 
 from __future__ import annotations
 
-from typing import List, Optional, Sequence, Tuple
+from typing import List, Sequence, Tuple
 
 from dprovenancekit.alignment_evidence import AlignmentBinding
 

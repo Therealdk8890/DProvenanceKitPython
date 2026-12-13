@@ -25,7 +25,6 @@ from dprovenancekit import (
 
 from tests.adversarial_alignment.compare import (
     evaluate_case,
-    run_suite,
 )
 from tests.adversarial_alignment.generators import (
     SPECIAL_EVALUATOR_CASES,

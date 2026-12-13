@@ -11,7 +11,7 @@ requires-python = ">=3.9"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Daniel Paul Kissel" }]
-keywords = ["observability", "ai", "agents", "tracing", "provenance", "regression"]
+keywords = ["observability", "ai", "agents", "tracing", "provenance", "regression", "regression-testing", "ai-agents", "opentelemetry", "langchain", "openai-agents", "pytest"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.9",
@@ -86,6 +86,8 @@ dpk = "dprovenancekit.cli:main"
 dprovenancekit = "dprovenancekit.pytest_plugin"
 
 [project.urls]
+Documentation = "https://dprovenance.dev/docs/"
+"CI example" = "https://github.com/Therealdk8890/dpk-gate-demo"
 Homepage = "https://github.com/Therealdk8890/DProvenanceKitPython"
 Repository = "https://github.com/Therealdk8890/DProvenanceKitPython"
 Issues = "https://github.com/Therealdk8890/DProvenanceKitPython/issues"

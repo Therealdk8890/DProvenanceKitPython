@@ -7,7 +7,18 @@
 
 ## Catch AI agent workflow regressions in CI
 
-DProvenanceKit records the execution steps your application instruments, compares candidate runs with a known-good baseline, and can fail CI when a required step disappears or changes. It is a local-first, Apache-2.0 SDK that adds a regression gate alongside your existing tracing and observability tools.
+A loan agent returns `approved` before and after a code change. The new
+version skips verification. An answer comparison passes, but the
+[regression gate](https://github.com/Therealdk8890/dpk-gate-demo) fails.
+
+DProvenanceKit compares the steps you instrument against a known-good run.
+Use it alongside your existing traces and evaluations. The core Python SDK
+runs locally under Apache-2.0.
+
+**Already using a framework?** Start with [OpenAI Agents SDK](https://dprovenance.dev/openai-agents/),
+[LangChain or LangGraph](https://dprovenance.dev/langchain/),
+[LlamaIndex](https://dprovenance.dev/llama-index/) or
+[CrewAI](https://dprovenance.dev/crewai/).
 
 ## Try it in 60 seconds
 

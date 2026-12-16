@@ -420,3 +420,130 @@ def test_forged_accepted_evaluation_cannot_promote(environment):
         forged = repo._put("evaluation", payload)
     with pytest.raises(RepositoryError, match="passing"):
         repo.promote(bad, forged, expected_old=good)
+
+
+def test_cli_regression_case_round_trip(environment, tmp_path, capsys):
+    from dprovenancekit.cli import main
+
+    repo, store, workflow = environment
+    baseline = repo.commit(capture(repo, store, workflow), "known good")
+    failed = repo.commit(capture(repo, store, workflow, ("retrieve", "plan", "answer")), "missing check")
+    fixed = repo.commit(capture(repo, store, workflow), "fixed")
+    before = repo.refs()
+    case = tmp_path / "case"
+    repo_arg = ["--repo", str(repo.path)]
+    save = ["repo", "case", "save", str(case), "--baseline", baseline, "--failed", failed, *repo_arg]
+    assert main(save) == 2
+    assert not case.exists()
+    assert main([*save, "--reviewed-export"]) == 0
+    manifest = json.loads(capsys.readouterr().out)
+    assert manifest["baseline"] == baseline
+    assert manifest["failed"] == failed
+    with zipfile.ZipFile(case / "evidence.dpkbundle") as archive:
+        assert json.loads(archive.read("manifest.json"))["refs"] == {}
+    assert main([*save, "--reviewed-export"]) == 2  # cannot overwrite
+    assert main(["repo", "case", "check", str(case)]) == 0
+    assert json.loads(capsys.readouterr().out)["outcome"] == "regressed"
+    for candidate, status in ((fixed, 0), (failed, 1), ("0" * 64, 2)):
+        assert main(["repo", "case", "gate", str(case), "--candidate", candidate, *repo_arg]) == status
+        capsys.readouterr()
+    assert repo.refs() == before
+    manifest["evaluation_id"] = "0" * 64
+    (case / "case.json").write_text(json.dumps(manifest), encoding="utf-8")
+    assert main(["repo", "case", "check", str(case)]) == 2
+    assert "did not reproduce" in capsys.readouterr().err
+
+
+def test_regression_case_wont_archive_a_passing_comparison(environment, tmp_path):
+    from dprovenancekit.regression_case import save_case
+
+    repo, store, workflow = environment
+    baseline = repo.commit(capture(repo, store, workflow), "known good")
+    same = repo.commit(capture(repo, store, workflow), "still good")
+    case = tmp_path / "case"
+    with pytest.raises(ValueError, match="rejected comparison"):
+        save_case(repo, case, baseline, same, reviewed_export=True)
+    assert not case.exists()
+
+
+def test_case_catches_wrong_record_even_with_same_answer(environment, tmp_path):
+    from dprovenancekit.regression_case import check_case, gate_case, save_case
+
+    repo, store, workflow = environment
+
+    def run_for(record_id):
+        with traced_run(store, repository=repo, workflow_snapshot=workflow) as run:
+            record_event("verify", {"record": record_id}, logical_step_id="verify")
+            record_event("answer", {"days": 30}, logical_step_id="answer")
+        return repo.commit(run.repository_evidence_id, "synthetic refund")
+
+    baseline, failed, repaired = [run_for(key) for key in ("REF-101", "REF-202", "REF-101")]
+    path = tmp_path / "wrong-record"
+    save_case(repo, path, baseline, failed, reviewed_export=True)
+    _, historical = check_case(path)
+    assert historical["outcome"] == "regressed"
+    assert gate_case(repo, path, failed)[1] == 1
+    assert gate_case(repo, path, repaired)[1] == 0
+
+
+def test_cli_case_answer_and_trace_verdicts_are_separate(environment, tmp_path, capsys):
+    from dprovenancekit.cli import main
+
+    repo, store, workflow = environment
+    baseline = repo.commit(capture(repo, store, workflow), "known good")
+    failed = repo.commit(capture(repo, store, workflow, ("retrieve", "plan", "answer")), "missing check")
+    fresh = repo.commit(capture(repo, store, workflow), "matching trace")
+    repo_arg = ["--repo", str(repo.path)]
+    expected = tmp_path / "expected.txt"
+    expected.write_bytes(b"Refund window: 30 days.")
+    observed = tmp_path / "answer.json"
+    path = tmp_path / "case-with-answer"
+    assert main(["repo", "case", "save", str(path), "--baseline", baseline, "--failed", failed,
+                 "--reviewed-export", "--expect-answer-file", str(expected), *repo_arg]) == 0
+    saved = capsys.readouterr().out
+    assert "Refund window" not in saved
+    assert json.loads(saved)["schema"] == "dpk.regression-case.v2"
+    assert main(["repo", "case", "check", str(path)]) == 0
+    capsys.readouterr()
+
+    rows = [
+        (fresh, "30", "accepted", "match", 0),
+        (fresh, "90", "accepted", "mismatch", 1),
+        (failed, "30", "regressed", "match", 1),
+        (failed, "90", "regressed", "mismatch", 1),
+    ]
+    for candidate, days, trace, answer, status in rows:
+        observed.write_text(json.dumps({"candidate": candidate, "answer": f"Refund window: {days} days."}),
+                            encoding="utf-8")
+        assert main(["repo", "case", "gate", str(path), "--candidate", candidate,
+                     "--answer-file", str(observed), *repo_arg]) == status
+        output = capsys.readouterr().out
+        assert "Refund window" not in output
+        result = json.loads(output)
+        assert (result["outcome"], result["answer_check"]["outcome"]) == (trace, answer)
+        assert result["case_outcome"] == ("accepted" if status == 0 else "regressed")
+
+    gate = ["repo", "case", "gate", str(path), "--candidate", fresh, *repo_arg]
+    assert main(gate) == 2
+    assert json.loads(capsys.readouterr().out)["answer_check"]["outcome"] == "invalid"
+    observed.write_text(json.dumps({"candidate": failed, "answer": "Refund window: 30 days."}),
+                        encoding="utf-8")
+    assert main([*gate, "--answer-file", str(observed)]) == 2
+    assert json.loads(capsys.readouterr().out)["case_outcome"] == "invalid"
+    observed.write_text('{"candidate":"a","candidate":"b","answer":"test"}', encoding="utf-8")
+    assert main([*gate, "--answer-file", str(observed)]) == 2
+    assert json.loads(capsys.readouterr().out)["answer_check"]["outcome"] == "invalid"
+
+
+def test_answer_not_silently_ignored_by_trace_only_case(environment, tmp_path):
+    from dprovenancekit.regression_case import gate_case, save_case
+
+    repo, store, workflow = environment
+    baseline = repo.commit(capture(repo, store, workflow), "known good")
+    failed = repo.commit(capture(repo, store, workflow, ("retrieve", "answer")), "missing check")
+    path = tmp_path / "trace-only"
+    save_case(repo, path, baseline, failed, reviewed_export=True)
+    report, code = gate_case(repo, path, baseline)
+    assert (report["answer_check"]["outcome"], code) == ("not_configured", 0)
+    report, code = gate_case(repo, path, baseline, answer_file=tmp_path / "answer.json")
+    assert (report["answer_check"]["outcome"], code) == ("invalid", 2)

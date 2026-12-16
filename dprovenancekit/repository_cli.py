@@ -112,6 +112,22 @@ def _parser() -> argparse.ArgumentParser:
     imp.add_argument("path")
     imp.add_argument("--map-ref", action="append", default=[], metavar="IMPORTED=LOCAL")
 
+    case = commands.add_parser("case", help="save and replay a recorded regression")
+    case_commands = case.add_subparsers(dest="case_command", required=True)
+    save = case_commands.add_parser("save", help="export a reviewed failed comparison")
+    save.add_argument("path", type=Path)
+    save.add_argument("--baseline", required=True)
+    save.add_argument("--failed", required=True)
+    save.add_argument("--reviewed-export", action="store_true",
+                      help="confirm the full evidence closure is safe for the intended audience")
+    save.add_argument("--expect-answer-file", type=Path, help="pin an exact UTF-8 answer")
+    check = case_commands.add_parser("check", help="reproduce the saved failure offline")
+    check.add_argument("path", type=Path)
+    gate = case_commands.add_parser("gate", help="check a fresh candidate against the pinned baseline")
+    gate.add_argument("path", type=Path)
+    gate.add_argument("--candidate", required=True)
+    gate.add_argument("--answer-file", type=Path, help="JSON observation containing candidate and answer")
+
     commands.add_parser("fsck", help="verify object hashes, references, and evidence health")
     sign = commands.add_parser("sign", help="add a detached P-256 signature (requires [crypto])")
     sign.add_argument("subject")
@@ -124,6 +140,8 @@ def _parser() -> argparse.ArgumentParser:
     for child in commands.choices.values():
         child.add_argument("--repo", default=argparse.SUPPRESS, help="repository path")
     for child in bundle_commands.choices.values():
+        child.add_argument("--repo", default=argparse.SUPPRESS, help="repository path")
+    for child in case_commands.choices.values():
         child.add_argument("--repo", default=argparse.SUPPRESS, help="repository path")
     return parser
 
@@ -139,11 +157,18 @@ def main(argv: Optional[List[str]] = None) -> int:
 
             _emit(run_demo(args.output_dir))
             return 0
+        if args.command == "case" and args.case_command == "check":
+            from .regression_case import check_case
+
+            _, report = check_case(args.path)
+            _emit(report)
+            return 0
         if args.command != "init" and not Path(args.repo).is_file():
             raise ValueError("repository does not exist; run 'dpk repo init' first")
         read_only = args.command in {"status", "log", "show", "fsck", "verify"} or (
             args.command == "branch" and args.name is None
         ) or (args.command == "bundle" and args.bundle_command == "export")
+        read_only = read_only or args.command == "case"
         with ReasoningRepository(args.repo, read_only=read_only) as repo:
             command = args.command
             if command in ("init", "status"):
@@ -215,6 +240,17 @@ def main(argv: Optional[List[str]] = None) -> int:
                             raise ValueError("--map-ref must be a unique IMPORTED=LOCAL")
                         mapping[imported] = local
                     _emit(repo.import_bundle(args.path, ref_mapping=mapping))
+            elif command == "case":
+                from .regression_case import gate_case, save_case
+
+                if args.case_command == "save":
+                    _emit(save_case(repo, args.path, args.baseline, args.failed,
+                                    reviewed_export=args.reviewed_export,
+                                    expected_answer=args.expect_answer_file))
+                else:
+                    result, status = gate_case(repo, args.path, args.candidate, answer_file=args.answer_file)
+                    _emit(result)
+                    return status
             elif command == "fsck":
                 result = repo.fsck()
                 _emit(result)

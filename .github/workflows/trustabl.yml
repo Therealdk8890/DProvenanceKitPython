@@ -34,7 +34,7 @@ jobs:
           persist-credentials: false
 
       - name: Scan AI agent reliability
-        uses: trustabl/trustabl-action@f2ed254763ac193021f2817d3adced6c122ba789 # v0.5.1
+        uses: trustabl/trustabl-action@471a7eeb421a56501237df4b8a014c376fc250b8 # v0.6.0
         with:
           version: v0.1.6
           upload-sarif: false

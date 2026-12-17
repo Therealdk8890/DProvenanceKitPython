@@ -7,6 +7,11 @@ public API may still change between minor versions.
 
 ## [Unreleased]
 
+### Added
+- [Decision trace pilot](examples/decision_pilot/) with paired LangChain and
+  OpenAI Agents examples and read-only replay of labeled SQLite run pairs
+  under strict and severity-only regression policies.
+
 ## [0.11.0] - 2026-11-25
 
 Published to PyPI with Trusted Publishing provenance; see [publication record](docs/RELEASE_0.11.0.md). A minor

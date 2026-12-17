@@ -65,9 +65,10 @@ an unconditional guarantee about arbitrary real runs.
 - The script validates policy sensitivity, not predictive accuracy under the
   distribution of real agent workflows. It does not compare with LangSmith,
   Phoenix, or other vendors.
-- The next benchmark should ingest **consented, independently labeled pairs of
-  recorded traces** from at least two supported frameworks; record the SDK
-  version, framework version, instrumentation coverage, gate configuration,
+- The [decision trace pilot](../examples/decision_pilot/) adds read-only replay
+  of consented, independently labeled trace pairs from a local snapshot.
+  For a field study, cover at least two frameworks and record the SDK version,
+  framework version, instrumentation coverage, gate configuration,
   scenario origin, and repetition count with every observation.
 - Report metrics separately by workflow and failure mode, and measure developer
   override rates alongside FPR/FNR. Do not pool unrelated scenarios into a

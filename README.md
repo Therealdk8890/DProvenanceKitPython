@@ -40,6 +40,9 @@ The demo uses sample traces—no model, API key, or network service is required.
   to try [local reasoning history](docs/REASONING_REPOSITORY.md), available
   since 0.10.0.
 - **Try CI.** Explore the [dpk-gate-demo repository](https://github.com/Therealdk8890/dpk-gate-demo) and its [gate runs](https://github.com/Therealdk8890/dpk-gate-demo/actions/workflows/gate.yml).
+- **Test what your trace can catch.** [Replay a scripted approval](examples/decision_pilot/)
+  that ignores a denial despite calling the expected tools. Compare adapter
+  metadata with a recorded verification result in LangChain or OpenAI Agents.
 
 ## How DPK fits your existing stack
 

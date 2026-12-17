@@ -486,3 +486,28 @@ def test_real_span_data_objects_are_handled():
     by_type = _events_by_type(store.get_run(run_id))
     assert "function.start" in by_type and "function.end" in by_type
     assert by_type["function.start"].engine_name == "search"
+
+
+def test_openai_agents_decision_pilot(tmp_path):
+    """The scheduled SDK job also replays paired traces without model calls."""
+    pytest.importorskip("agents")
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    from examples.decision_pilot.replay import benchmark
+
+    # The capture script replaces the process-wide trace exporters.
+    directory = tmp_path / "pilot"
+    subprocess.run(
+        [sys.executable, "-m", "examples.decision_pilot.capture", str(directory),
+         "--framework", "openai-agents"],
+        cwd=Path(__file__).resolve().parents[1], check=True, timeout=60,
+    )
+    report = benchmark(directory / "runs.sqlite", directory / "labels.json")
+    adapter, decisions = report["groups"]
+    assert adapter["by_scenario"]["ignored-denial"]["strict"]["fn"] == 1
+    assert adapter["by_scenario"]["extra-log"]["strict"]["fp"] == 1
+    assert decisions["overall"]["strict"]["tp"] == 5
+    assert decisions["overall"]["strict"]["tn"] == 2
+    assert decisions["overall"]["excluded"] == 2

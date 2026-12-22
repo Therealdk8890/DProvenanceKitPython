@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import json
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,7 @@ from dprovenancekit.attestation import (  # noqa: E402
     TraceAttestationDocument,
     TraceAttestationVerificationFailure,
 )
+from dprovenancekit.cli import main  # noqa: E402
 
 FIXTURE = Path(__file__).parent / "fixtures" / "attestation-v1.json"
 
@@ -82,3 +84,66 @@ def test_trace_digest_requires_lowercase_hex(wire):
     result = TraceAttestationDocument.from_wire(wire).verify()
     assert not result.is_valid
     assert result.failure == TraceAttestationVerificationFailure.MALFORMED_DIGEST
+
+
+TEXT_FIELDS = [
+    ("trace", "contextID"),
+    ("trace", "events", 0, "contextID"),
+    ("trace", "events", 0, "engineName"),
+    ("trace", "events", 0, "spanID"),
+    ("trace", "events", 0, "parentSpanID"),
+    ("trace", "events", 0, "typeIdentifier"),
+    ("trace", "events", 0, "payloadJSON"),
+    ("attestation", "algorithm"),
+    ("attestation", "canonicalization"),
+    ("attestation", "contextID"),
+    ("attestation", "traceDigest"),
+    ("attestation", "keyID"),
+    ("attestation", "publicKeyBase64"),
+    ("attestation", "signatureBase64"),
+]
+
+
+def _set(wire, path, value):
+    target = wire
+    for part in path[:-1]:
+        target = target[part]
+    target[path[-1]] = value
+
+
+@pytest.mark.parametrize("path", TEXT_FIELDS, ids=lambda path: ".".join(map(str, path)))
+@pytest.mark.parametrize("bad_value", [5, True, ["text"], {"a": "text"}])
+def test_text_fields_reject_other_json_types(wire, path, bad_value):
+    _set(wire, path, bad_value)
+    with pytest.raises(ValueError, match=f"{path[-1]} must be"):
+        TraceAttestationDocument.from_wire(wire)
+
+
+@pytest.mark.parametrize("path", TEXT_FIELDS, ids=lambda path: ".".join(map(str, path)))
+def test_text_fields_reject_unpaired_surrogates(wire, path):
+    """JSON can escape a lone surrogate, but the canonical bytes are UTF-8 and cannot hold one."""
+    _set(wire, path, "\ud800")
+    with pytest.raises(ValueError, match=f"{path[-1]} must be"):
+        TraceAttestationDocument.decode_json(json.dumps(wire))
+
+
+@pytest.mark.parametrize("field", ["spanID", "parentSpanID"])
+def test_optional_span_ids_may_be_null(wire, field):
+    wire["trace"]["events"][0][field] = None
+    event = TraceAttestationDocument.from_wire(wire).trace.events[0]
+    assert (event.span_id if field == "spanID" else event.parent_span_id) is None
+
+
+@pytest.mark.parametrize("bad_value", [5, "\ud800"])
+def test_cli_reports_malformed_text_without_a_traceback(wire, tmp_path, capsys, bad_value):
+    _set(wire, ("trace", "events", 0, "engineName"), bad_value)
+    path = tmp_path / "malformed.json"
+    path.write_text(json.dumps(wire), encoding="utf-8")
+
+    assert main(["attest", "verify", "--in", str(path)]) == 2
+    assert "failed to decode attestation: engineName must be" in capsys.readouterr().err
+
+    out = tmp_path / "signed.json"
+    assert main(["attest", "sign", "--in", str(path), "--out", str(out)]) == 2
+    assert "invalid trace: engineName must be" in capsys.readouterr().err
+    assert not out.exists()

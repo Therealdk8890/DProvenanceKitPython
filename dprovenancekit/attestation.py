@@ -181,15 +181,15 @@ class AttestableTraceEvent:
         return cls(
             id=_as_uuid(raw["id"]),
             run_id=_as_uuid(raw["runID"]),
-            context_id=raw["contextID"],
-            engine_name=raw["engineName"],
+            context_id=_strict_wire_text(raw["contextID"], "contextID"),
+            engine_name=_strict_wire_text(raw["engineName"], "engineName"),
             schema_version=_strict_wire_int(raw["schemaVersion"], "schemaVersion"),
             sequence=_strict_wire_int(raw["sequence"], "sequence", minimum=0, maximum=0xFFFFFFFFFFFFFFFF),
-            span_id=raw.get("spanID"),
-            parent_span_id=raw.get("parentSpanID"),
-            type_identifier=raw["typeIdentifier"],
+            span_id=_optional_wire_text(raw.get("spanID"), "spanID"),
+            parent_span_id=_optional_wire_text(raw.get("parentSpanID"), "parentSpanID"),
+            type_identifier=_strict_wire_text(raw["typeIdentifier"], "typeIdentifier"),
             priority=_strict_wire_int(raw["priority"], "priority"),
-            payload_json=raw["payloadJSON"],
+            payload_json=_strict_wire_text(raw["payloadJSON"], "payloadJSON"),
             timestamp_unix_microseconds=_strict_wire_int(raw["timestampUnixMicroseconds"], "timestampUnixMicroseconds"),
         )
 
@@ -235,7 +235,7 @@ class AttestableTrace:
             )
         return cls(
             run_id=_as_uuid(raw["runID"]),
-            context_id=raw["contextID"],
+            context_id=_strict_wire_text(raw["contextID"], "contextID"),
             events=tuple(AttestableTraceEvent.from_wire(e) for e in events_raw),
             edges=tuple(edges),
         )
@@ -276,17 +276,17 @@ class TraceAttestation:
     def from_wire(cls, raw: Dict[str, Any]) -> "TraceAttestation":
         return cls(
             version=_strict_wire_int(raw["version"], "version"),
-            algorithm=raw["algorithm"],
-            canonicalization=raw["canonicalization"],
+            algorithm=_strict_wire_text(raw["algorithm"], "algorithm"),
+            canonicalization=_strict_wire_text(raw["canonicalization"], "canonicalization"),
             run_id=_as_uuid(raw["runID"]),
-            context_id=raw["contextID"],
+            context_id=_strict_wire_text(raw["contextID"], "contextID"),
             event_count=_strict_wire_int(raw["eventCount"], "eventCount", minimum=0),
             edge_count=_strict_wire_int(raw["edgeCount"], "edgeCount", minimum=0),
-            trace_digest=raw["traceDigest"],
+            trace_digest=_strict_wire_text(raw["traceDigest"], "traceDigest"),
             issued_at_unix_microseconds=_strict_wire_int(raw["issuedAtUnixMicroseconds"], "issuedAtUnixMicroseconds"),
-            key_id=raw["keyID"],
-            public_key_base64=raw["publicKeyBase64"],
-            signature_base64=raw["signatureBase64"],
+            key_id=_strict_wire_text(raw["keyID"], "keyID"),
+            public_key_base64=_strict_wire_text(raw["publicKeyBase64"], "publicKeyBase64"),
+            signature_base64=_strict_wire_text(raw["signatureBase64"], "signatureBase64"),
         )
 
 
@@ -476,6 +476,24 @@ def _strict_wire_int(
     if type(value) is not int or value < minimum or value > maximum:
         raise ValueError(f"{field} must be an integer in [{minimum}, {maximum}]")
     return value
+
+
+def _strict_wire_text(value: Any, field: str) -> str:
+    """Require JSON text that UTF-8 can encode, as the canonical bytes need.
+
+    JSON can escape an unpaired surrogate (``"\\ud800"``) that UTF-8 cannot represent.
+    """
+    if not isinstance(value, str):
+        raise ValueError(f"{field} must be text")
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError(f"{field} must be valid Unicode text") from None
+    return value
+
+
+def _optional_wire_text(value: Any, field: str) -> Optional[str]:
+    return None if value is None else _strict_wire_text(value, field)
 
 
 def _reject_non_json_constant(value: str) -> None:

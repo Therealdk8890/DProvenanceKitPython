@@ -12,6 +12,14 @@ public API may still change between minor versions.
   OpenAI Agents examples and read-only replay of labeled SQLite run pairs
   under strict and severity-only regression policies.
 
+### Fixed
+- Attestation documents with a non-text value or an unpaired Unicode surrogate in a text
+  field now fail to decode with a `ValueError` that names the field. Several of these
+  decoded and then crashed `verify()` with `AttributeError`, `TypeError` or
+  `UnicodeEncodeError`. The `DPK-BINARY-V1` format is unchanged.
+- `dpk attest sign` reports a malformed trace as a usage error (exit 2) instead of a
+  traceback.
+
 ## [0.11.0] - 2026-11-25
 
 Published to PyPI with Trusted Publishing provenance; see [publication record](docs/RELEASE_0.11.0.md). A minor

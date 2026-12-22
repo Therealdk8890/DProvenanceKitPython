@@ -98,18 +98,21 @@ def run_attest(argv) -> int:
     except Exception as exc:
         print(f"error: failed to read input JSON: {exc}", file=sys.stderr)
         return 2
-    if "trace" in raw and "attestation" in raw:
-        trace = AttestableTrace.from_wire(raw["trace"])
-    elif "trace" in raw:
-        trace = AttestableTrace.from_wire(raw["trace"])
+    if "trace" in raw:
+        raw_trace = raw["trace"]
     elif "events" in raw and "runID" in raw:
-        trace = AttestableTrace.from_wire(raw)
+        raw_trace = raw
     else:
         print(
             "error: input must be a TraceAttestationDocument, {trace: ...}, "
             "or AttestableTrace JSON",
             file=sys.stderr,
         )
+        return 2
+    try:
+        trace = AttestableTrace.from_wire(raw_trace)
+    except Exception as exc:
+        print(f"error: invalid trace: {exc}", file=sys.stderr)
         return 2
 
     if args.key:
